@@ -59,7 +59,7 @@ Aplikasi terdiri dari dua bagian:
 
 | Bagian | Teknologi |
 |---|---|
-| Backend | **Laravel 13** (PHP 8.4) |
+| Backend | **Laravel 13** (PHP 8.3+) |
 | Database | **MySQL 8** (lokal juga bisa MariaDB) |
 | Tampilan | **Blade + Tailwind CSS v4**, *mobile-first*, gaya Gen Z / neo-brutalism dengan palet *Pistachio Cream* |
 | Build aset | **Vite 8** (font Bricolage Grotesque & Instrument Sans di-bundle lokal) |
@@ -73,7 +73,7 @@ Aplikasi terdiri dari dua bagian:
 
 ### Prasyarat
 
-- PHP **8.4+** (paket Symfony 8 di `composer.lock` butuh PHP ≥ 8.4.1) dengan ekstensi `pdo_mysql`, `mbstring`, `openssl`, `fileinfo`, `curl`, `zip`, `gd`, `intl`
+- PHP **8.3+** (`composer.json` dikunci ke platform PHP 8.3.6) dengan ekstensi `pdo_mysql`, `mbstring`, `openssl`, `fileinfo`, `curl`, `zip`, `gd`, `intl`
 - Composer 2
 - MySQL 8 atau MariaDB
 - Node.js **22 LTS** atau lebih baru (Vite 8 butuh Node ≥ 20.19)

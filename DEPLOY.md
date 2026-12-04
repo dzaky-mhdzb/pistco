@@ -3,7 +3,7 @@
 Panduan ini memasang PIST & CO di **satu VPS Ubuntu 24.04 LTS** (22.04 juga bisa) dengan:
 
 - **Nginx** sebagai web server
-- **PHP 8.4-FPM** (wajib 8.4 — `composer.lock` berisi paket Symfony 8 yang butuh PHP ≥ 8.4.1)
+- **PHP 8.3-FPM** bawaan Ubuntu 24.04 (`composer.json` dikunci ke platform PHP 8.3.6, jadi tidak perlu PPA)
 - **MySQL 8** di VPS yang sama, **hanya bisa diakses dari localhost**
 - **Node.js 22 LTS** untuk build Tailwind/Vite
 - **SSL gratis** dari Let's Encrypt (certbot)
@@ -22,7 +22,7 @@ Panduan ini memasang PIST & CO di **satu VPS Ubuntu 24.04 LTS** (22.04 juga bisa
 1. [Update sistem & zona waktu](#1-update-sistem--zona-waktu)
 2. [Firewall ufw](#2-firewall-ufw)
 3. [Install Nginx](#3-install-nginx)
-4. [Install PHP 8.4-FPM](#4-install-php-84-fpm)
+4. [Install PHP 8.3-FPM](#4-install-php-83-fpm)
 5. [Install Composer](#5-install-composer)
 6. [Install MySQL & buat database](#6-install-mysql--buat-database)
 7. [Install Node.js](#7-install-nodejs)
@@ -119,27 +119,26 @@ Buka `http://IP_VPS` di browser → harus muncul halaman "Welcome to nginx!".
 
 ---
 
-## 4. Install PHP 8.4-FPM
+## 4. Install PHP 8.3-FPM
 
-Ubuntu 24.04 bawaannya PHP 8.3, jadi PHP 8.4 dipasang dari PPA **ondrej/php** (PPA PHP paling umum untuk Ubuntu):
+PHP 8.3 dipasang langsung dari repositori resmi Ubuntu 24.04. `composer.json` sudah mengunci `config.platform.php` ke **8.3.6** sehingga semua dependensi (termasuk Symfony 7.4) kompatibel — tidak perlu PPA tambahan (di beberapa VPS, server PPA Launchpad bahkan tidak bisa diakses):
 
 ```bash
-sudo add-apt-repository -y ppa:ondrej/php
 sudo apt update
-sudo apt install -y php8.4-fpm php8.4-cli php8.4-mysql php8.4-mbstring php8.4-xml \
-    php8.4-curl php8.4-zip php8.4-gd php8.4-intl php8.4-bcmath
-php -v   # harus PHP 8.4.x
+sudo apt install -y php8.3-fpm php8.3-cli php8.3-mysql php8.3-mbstring php8.3-xml \
+    php8.3-curl php8.3-zip php8.3-gd php8.3-intl php8.3-bcmath
+php -v   # harus PHP 8.3.x
 ```
 
 Atur batas upload foto menu (aplikasi membatasi 2 MB, server diberi sedikit ruang) dan zona waktu:
 
 ```bash
-sudo sed -i 's/^upload_max_filesize = .*/upload_max_filesize = 5M/' /etc/php/8.4/fpm/php.ini
-sudo sed -i 's/^post_max_size = .*/post_max_size = 8M/' /etc/php/8.4/fpm/php.ini
-sudo sed -i 's/^;\?date.timezone =.*/date.timezone = Asia\/Jakarta/' /etc/php/8.4/fpm/php.ini
-sudo sed -i 's/^expose_php = .*/expose_php = Off/' /etc/php/8.4/fpm/php.ini
-sudo systemctl restart php8.4-fpm
-sudo systemctl enable php8.4-fpm
+sudo sed -i 's/^upload_max_filesize = .*/upload_max_filesize = 5M/' /etc/php/8.3/fpm/php.ini
+sudo sed -i 's/^post_max_size = .*/post_max_size = 8M/' /etc/php/8.3/fpm/php.ini
+sudo sed -i 's/^;\?date.timezone =.*/date.timezone = Asia\/Jakarta/' /etc/php/8.3/fpm/php.ini
+sudo sed -i 's/^expose_php = .*/expose_php = Off/' /etc/php/8.3/fpm/php.ini
+sudo systemctl restart php8.3-fpm
+sudo systemctl enable php8.3-fpm
 ```
 
 ---
@@ -431,7 +430,7 @@ server {
     error_page 404 /index.php;
 
     location ~ ^/index\.php(/|$) {
-        fastcgi_pass unix:/run/php/php8.4-fpm.sock;
+        fastcgi_pass unix:/run/php/php8.3-fpm.sock;
         fastcgi_param SCRIPT_FILENAME $realpath_root$fastcgi_script_name;
         include fastcgi_params;
         fastcgi_hide_header X-Powered-By;
@@ -515,7 +514,7 @@ php artisan optimize
 
 sudo chown -R $USER:www-data storage bootstrap/cache
 sudo chmod -R ug+rwX storage bootstrap/cache
-sudo systemctl reload php8.4-fpm
+sudo systemctl reload php8.3-fpm
 
 php artisan up
 ```
@@ -558,14 +557,14 @@ gunzip < ~/backup/pist_co-2026-12-05.sql.gz | sudo mysql pist_co
 | Gejala | Penyebab umum | Solusi |
 |---|---|---|
 | **500 Server Error** | permission `storage/` atau `.env` salah | lihat log: `tail -n 50 storage/logs/laravel.log`; ulangi [langkah 11](#11-permission-folder) |
-| **502 Bad Gateway** | PHP-FPM mati / nama socket salah | `sudo systemctl status php8.4-fpm`; cek `ls /run/php/` cocok dengan `fastcgi_pass` |
+| **502 Bad Gateway** | PHP-FPM mati / nama socket salah | `sudo systemctl status php8.3-fpm`; cek `ls /run/php/` cocok dengan `fastcgi_pass` |
 | Halaman tampil **tanpa CSS** | `npm run build` belum dijalankan | jalankan `npm ci && npm run build` |
 | **Foto menu tidak muncul** | `storage:link` belum dibuat atau `APP_URL` salah | `php artisan storage:link`; pastikan `APP_URL` = domain https; `php artisan optimize` |
 | Link bayar / "Sudah Bayar" **403** | `APP_URL` tidak sama dengan alamat yang dibuka (http vs https, www vs non-www) | samakan `APP_URL`, lalu `php artisan optimize` |
 | **419 Page Expired** | session kedaluwarsa / cookie secure di HTTP | muat ulang halaman; pastikan situs dibuka lewat HTTPS bila `SESSION_SECURE_COOKIE=true` |
 | `SQLSTATE[HY000] [1045] Access denied` | password DB di `.env` salah | cek `DB_USERNAME`/`DB_PASSWORD`, lalu `php artisan optimize` |
 | Perubahan `.env` tidak berefek | config masih ter-cache | `php artisan optimize:clear && php artisan optimize` |
-| `composer install` gagal "requires php >=8.4.1" | PHP CLI masih 8.3 | pasang PHP 8.4 ([langkah 4](#4-install-php-84-fpm)); cek `php -v` |
+| `composer install` gagal "requires php >=8.x" | versi PHP di VPS lebih rendah dari `config.platform.php` | pasang PHP 8.3 ([langkah 4](#4-install-php-83-fpm)); cek `php -v` |
 | `npm run build` gagal / killed (RAM kecil) | memori habis | buat swap 1 GB: `sudo fallocate -l 1G /swapfile && sudo chmod 600 /swapfile && sudo mkswap /swapfile && sudo swapon /swapfile` |
 | Upload foto gagal "413 Request Entity Too Large" | batas Nginx | pastikan `client_max_body_size 5M;` lalu `sudo systemctl reload nginx` |
 
@@ -574,5 +573,5 @@ Log yang berguna:
 ```bash
 tail -f /var/www/pistco/storage/logs/laravel.log     # error aplikasi
 sudo tail -f /var/log/nginx/error.log                # error Nginx
-sudo journalctl -u php8.4-fpm -n 50                  # error PHP-FPM
+sudo journalctl -u php8.3-fpm -n 50                  # error PHP-FPM
 ```
