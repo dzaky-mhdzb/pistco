@@ -141,21 +141,24 @@ Buka **http://localhost:8000** (toko) dan **http://localhost:8000/admin** (admin
 
 ## Akun admin demo
 
-Akun admin **dibaca dari `.env`** oleh `AdminSeeder` — tidak ada password yang ditulis di kode.
+Akun admin **dibaca dari `.env`** oleh `AdminSeeder` — tidak ada password yang ditulis di kode. Admin bisa login memakai **username atau email**.
 
 | | |
 |---|---|
-| URL | `http://localhost:8000/admin` |
+| URL lokal | `http://localhost:8000/admin` |
+| URL live | `https://43-173-52-104.sslip.io/admin` |
+| Username | `admin` (nilai `ADMIN_USERNAME` di `.env`) |
 | Email | nilai `ADMIN_EMAIL` di `.env` (contoh: `admin@pistco.test`) |
-| Password | nilai `ADMIN_PASSWORD` di `.env` |
+| Password demo | `admin` (nilai `ADMIN_PASSWORD` di `.env`) |
 
-Untuk presentasi, isi `ADMIN_PASSWORD` dengan password demo yang mudah diingat, lalu jalankan:
+Mengganti username/password admin: ubah `ADMIN_USERNAME` / `ADMIN_PASSWORD` di `.env`, lalu jalankan
 
 ```bash
-php artisan db:seed --class=AdminSeeder
+php artisan db:seed --class=AdminSeeder --force
+php artisan optimize        # hanya di server produksi (config di-cache)
 ```
 
-> Jangan memakai password demo yang sama di server publik.
+> ⚠️ `admin` / `admin` sengaja dibuat mudah **untuk presentasi**. Karena situs live bisa diakses siapa pun, **ganti ke password kuat setelah presentasi** dengan cara di atas.
 
 ---
 
@@ -173,7 +176,7 @@ Urutan yang disarankan (± 5 menit):
 6. Login **admin** → dashboard: pesanan muncul di "Menunggu verifikasi" → buka detail → **Tandai: Lunas**.
 7. Kembali ke dashboard → **total pendapatan** & **rekap produksi** bertambah.
 8. Tunjukkan **validasi kuota**: di *Periode PO* ubah kuota menjadi kecil / tutup periode → checkout ditolak dan beranda menampilkan "PO sedang ditutup".
-9. (Opsional) Jalankan `php artisan test` untuk menunjukkan 61 test otomatis lolos.
+9. (Opsional) Jalankan `php artisan test` untuk menunjukkan 64 test otomatis lolos.
 
 ---
 
@@ -372,7 +375,7 @@ Daftar lengkap: `php artisan route:list --except-vendor`.
 php artisan test
 ```
 
-**61 test / 196 assertion** memakai database SQLite in-memory (tidak menyentuh database MySQL), meliputi:
+**64 test / 207 assertion** memakai database SQLite in-memory (tidak menyentuh database MySQL), meliputi:
 
 - checkout berhasil, kode berurutan, harga satuan tersimpan, kuota penuh, pesanan batal tidak memakai kuota, PO tutup, validasi no. HP;
 - ongkir (gratis ≤ 2 km, berbayar, di luar jangkauan) dan rumus jarak;

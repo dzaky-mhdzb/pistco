@@ -21,9 +21,9 @@
         <form method="POST" action="{{ route('admin.login.store') }}" class="card space-y-4 p-5">
             @csrf
             <div>
-                <label for="email" class="text-sm font-medium">Email</label>
-                <input id="email" name="email" type="email" value="{{ old('email') }}" required autofocus autocomplete="username"
-                       class="field">
+                <label for="login" class="text-sm font-medium">Username atau email</label>
+                <input id="login" name="login" type="text" value="{{ old('login') }}" required autofocus maxlength="100"
+                       autocomplete="username" autocapitalize="none" spellcheck="false" class="field">
             </div>
             <div>
                 <label for="password" class="text-sm font-medium">Password</label>

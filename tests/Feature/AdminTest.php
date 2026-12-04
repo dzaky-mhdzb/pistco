@@ -27,7 +27,7 @@ class AdminTest extends TestCase
     {
         parent::setUp();
 
-        $this->admin = User::create(['name' => 'Admin', 'email' => 'admin@tes.test', 'password' => 'rahasia123']);
+        $this->admin = User::create(['name' => 'Admin', 'username' => 'admin', 'email' => 'admin@tes.test', 'password' => 'rahasia123']);
         $this->period = PoPeriod::create([
             'nama' => 'PO Tes', 'tanggal_buka' => now()->subDay(), 'tanggal_tutup' => now()->addDays(3),
             'tanggal_kirim' => now()->addDays(5)->toDateString(), 'kuota' => 50, 'is_active' => true,
@@ -62,27 +62,50 @@ class AdminTest extends TestCase
         }
     }
 
-    public function test_login_berhasil_dan_gagal(): void
+    public function test_login_dengan_email_berhasil_dan_gagal(): void
     {
-        $this->post('/admin/login', ['email' => 'admin@tes.test', 'password' => 'salah'])
-            ->assertSessionHasErrors('email');
+        $this->post('/admin/login', ['login' => 'admin@tes.test', 'password' => 'salah'])
+            ->assertSessionHasErrors(['login' => 'Username/email atau password salah.']);
         $this->assertGuest();
 
-        $this->post('/admin/login', ['email' => 'admin@tes.test', 'password' => 'rahasia123'])
+        $this->post('/admin/login', ['login' => 'admin@tes.test', 'password' => 'rahasia123'])
             ->assertRedirect('/admin');
         $this->assertAuthenticatedAs($this->admin);
+    }
+
+    public function test_login_dengan_username(): void
+    {
+        $this->post('/admin/login', ['login' => 'admin', 'password' => 'rahasia123'])
+            ->assertRedirect('/admin');
+        $this->assertAuthenticatedAs($this->admin);
+    }
+
+    public function test_login_username_salah_ditolak(): void
+    {
+        $this->post('/admin/login', ['login' => 'bukan-admin', 'password' => 'rahasia123'])
+            ->assertSessionHasErrors('login');
+        $this->assertGuest();
     }
 
     public function test_login_dibatasi_setelah_5_kali_gagal(): void
     {
         $this->freezeTime();
         for ($i = 0; $i < 5; $i++) {
-            $this->post('/admin/login', ['email' => 'admin@tes.test', 'password' => 'salah']);
+            $this->post('/admin/login', ['login' => 'admin', 'password' => 'salah']);
         }
 
-        $this->post('/admin/login', ['email' => 'admin@tes.test', 'password' => 'rahasia123'])
-            ->assertSessionHasErrors(['email' => 'Terlalu banyak percobaan login. Coba lagi dalam 60 detik.']);
+        $this->post('/admin/login', ['login' => 'admin', 'password' => 'rahasia123'])
+            ->assertSessionHasErrors(['login' => 'Terlalu banyak percobaan login. Coba lagi dalam 60 detik.']);
         $this->assertGuest();
+    }
+
+    public function test_seeder_admin_memakai_username_dan_password_dari_env(): void
+    {
+        config(['pist.admin' => ['name' => 'Admin PIST', 'username' => 'admin', 'email' => 'admin@pistco.test', 'password' => 'admin']]);
+        $this->seed(\Database\Seeders\AdminSeeder::class);
+
+        $this->post('/admin/login', ['login' => 'admin', 'password' => 'admin'])->assertRedirect('/admin');
+        $this->assertAuthenticated();
     }
 
     public function test_logout(): void

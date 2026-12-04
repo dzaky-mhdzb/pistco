@@ -27,6 +27,7 @@ return [
     // Akun admin yang dibuat oleh seeder.
     'admin' => [
         'name' => env('ADMIN_NAME', 'Admin PIST'),
+        'username' => env('ADMIN_USERNAME', 'admin'),
         'email' => env('ADMIN_EMAIL'),
         'password' => env('ADMIN_PASSWORD'),
     ],

@@ -307,6 +307,7 @@ SESSION_DRIVER=database
 SESSION_SECURE_COOKIE=true      # cookie session hanya dikirim lewat HTTPS
 
 ADMIN_NAME="Admin PIST"
+ADMIN_USERNAME=admin
 ADMIN_EMAIL=admin@domainkamu.com
 ADMIN_PASSWORD=PASSWORD_ADMIN   # password kuat, BEDA dari password demo lokal
 
@@ -489,7 +490,7 @@ cd /var/www/pistco && php artisan optimize
 |---|---|---|
 | Situs HTTPS | buka `https://domainkamu.com` | gembok 🔒, beranda tampil, foto menu muncul |
 | Redirect HTTP | buka `http://domainkamu.com` | otomatis pindah ke `https://` |
-| Login admin | `https://domainkamu.com/admin` | bisa login dengan `ADMIN_EMAIL` / `ADMIN_PASSWORD` |
+| Login admin | `https://domainkamu.com/admin` | bisa login dengan `ADMIN_USERNAME` (atau `ADMIN_EMAIL`) / `ADMIN_PASSWORD` |
 | Alur pesanan | checkout → QRIS simulasi → Sudah Bayar → cek status | semua berjalan |
 | Upload foto | Admin → Menu → Edit → Foto | foto baru tampil |
 | Debug mati | buka `https://domainkamu.com/halaman-ngawur` | halaman 404 PIST & CO, **bukan** stack trace |

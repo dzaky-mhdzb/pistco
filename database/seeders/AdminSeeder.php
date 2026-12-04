@@ -17,9 +17,19 @@ class AdminSeeder extends Seeder
         }
 
         // Password otomatis di-hash oleh cast "hashed" di model User.
-        User::updateOrCreate(
-            ['email' => $admin['email']],
-            ['name' => $admin['name'], 'password' => $admin['password']],
-        );
+        $username = blank($admin['username']) ? null : $admin['username'];
+
+        // Cari admin lama lewat email ATAU username, supaya mengganti salah satunya
+        // di .env tidak membuat akun ganda / bentrok dengan username yang unik.
+        $user = User::where('email', $admin['email'])
+            ->when($username, fn ($q) => $q->orWhere('username', $username))
+            ->first() ?? new User;
+
+        $user->fill([
+            'name' => $admin['name'],
+            'username' => $username,
+            'email' => $admin['email'],
+            'password' => $admin['password'],
+        ])->save();
     }
 }

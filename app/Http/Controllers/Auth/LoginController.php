@@ -22,23 +22,27 @@ class LoginController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
-        $credentials = $request->validate([
-            'email' => ['required', 'email'],
+        $data = $request->validate([
+            'login' => ['required', 'string', 'max:100'],
             'password' => ['required', 'string'],
-        ]);
+        ], [], ['login' => 'username atau email']);
 
-        // Batasi 5 percobaan gagal per menit untuk kombinasi email + IP (cegah brute force).
-        $key = Str::lower($credentials['email']).'|'.$request->ip();
+        // Boleh login memakai email ATAU username (misalnya "admin").
+        $login = trim($data['login']);
+        $field = filter_var($login, FILTER_VALIDATE_EMAIL) ? 'email' : 'username';
+
+        // Batasi 5 percobaan gagal per menit untuk kombinasi login + IP (cegah brute force).
+        $key = Str::lower($login).'|'.$request->ip();
         if (RateLimiter::tooManyAttempts($key, self::MAX_ATTEMPTS)) {
             throw ValidationException::withMessages([
-                'email' => 'Terlalu banyak percobaan login. Coba lagi dalam '.RateLimiter::availableIn($key).' detik.',
+                'login' => 'Terlalu banyak percobaan login. Coba lagi dalam '.RateLimiter::availableIn($key).' detik.',
             ]);
         }
 
-        if (! Auth::attempt($credentials, $request->boolean('remember'))) {
+        if (! Auth::attempt([$field => $login, 'password' => $data['password']], $request->boolean('remember'))) {
             RateLimiter::hit($key, 60);
 
-            throw ValidationException::withMessages(['email' => 'Email atau password salah.']);
+            throw ValidationException::withMessages(['login' => 'Username/email atau password salah.']);
         }
 
         RateLimiter::clear($key);
