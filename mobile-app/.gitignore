@@ -1,0 +1,5 @@
+node_modules/
+# Kunci tanda tangan APK & password-nya — JANGAN di-commit, simpan cadangannya sendiri
+keystore/
+# File APK hasil build
+dist/

@@ -29,6 +29,7 @@ Aplikasi terdiri dari dua bagian:
 12. [Pengujian otomatis](#pengujian-otomatis)
 13. [Keterbatasan](#keterbatasan)
 14. [Deploy ke VPS](#deploy-ke-vps)
+15. [Aplikasi Android (APK)](#aplikasi-android-apk)
 
 ---
 
@@ -400,3 +401,23 @@ php artisan test
 ## Deploy ke VPS
 
 Panduan lengkap untuk Ubuntu (Nginx, PHP-FPM, MySQL, SSL, firewall) ada di **[DEPLOY.md](DEPLOY.md)**.
+
+---
+
+## Aplikasi Android (APK)
+
+Folder [`mobile-app/`](mobile-app) berisi aplikasi Android berbasis **Capacitor 9** yang membuka `https://pistco.dzakyproject.cloud` dalam tampilan layar penuh, lengkap dengan ikon & splash screen PIST & CO, izin lokasi (tombol GPS di checkout), upload foto untuk admin, dan halaman *offline* bila tidak ada internet. Semua fitur sama dengan versi web karena memakai server yang sama.
+
+**Install di HP:** salin file `PISTCO-v1.0.apk` ke HP → buka → izinkan *"Install dari sumber tidak dikenal"* bila diminta → Install.
+
+**Build ulang APK** (butuh JDK 21 dan Android SDK):
+
+```powershell
+cd mobile-app
+npm install
+powershell -ExecutionPolicy Bypass -File .\build-apk.ps1   # hasil: mobile-app\dist\PISTCO-v<versi>.apk
+```
+
+- Ikon & splash dibuat dari [`mobile-app/scripts/make-assets.mjs`](mobile-app/scripts/make-assets.mjs) → `node scripts/make-assets.mjs && npm run assets`.
+- APK ditandatangani dengan kunci di `mobile-app/keystore/` (**tidak** ikut Git). **Simpan cadangan folder itu** — update aplikasi berikutnya wajib memakai kunci yang sama.
+- Saat merilis versi baru, naikkan `versionCode` & `versionName` di `mobile-app/android/app/build.gradle`.

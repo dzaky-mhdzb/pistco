@@ -1,0 +1,20 @@
+{
+  "appId": "cloud.dzakyproject.pistco",
+  "appName": "PIST & CO",
+  "webDir": "www",
+  "server": {
+    "url": "https://pistco.dzakyproject.cloud",
+    "cleartext": false,
+    "errorPath": "offline.html"
+  },
+  "android": {
+    "backgroundColor": "#faf8ec",
+    "allowMixedContent": false
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 800,
+      "backgroundColor": "#4a6741"
+    }
+  }
+}
