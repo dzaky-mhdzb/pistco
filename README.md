@@ -1,5 +1,7 @@
 # PIST & CO 💚 — Aplikasi Web Pre-Order Dessert Pistachio
 
+🌐 **Demo live:** https://pistco.dzakyproject.cloud · admin: https://pistco.dzakyproject.cloud/admin
+
 > Proyek tugas kuliah. **Pembayaran hanya simulasi** memakai gambar QRIS dummy, tidak ada uang yang berpindah dan tidak memakai payment gateway asli.
 
 **PIST & CO** adalah toko *pre-order* (PO) dessert dan minuman bertema pistachio–kunafa untuk area sekitar **Telkom University, Bandung**. Pembeli memesan selama periode PO dibuka, lalu makanan diproduksi dan dikirim pada tanggal kirim yang sudah ditentukan.
@@ -146,7 +148,7 @@ Akun admin **dibaca dari `.env`** oleh `AdminSeeder` — tidak ada password yang
 | | |
 |---|---|
 | URL lokal | `http://localhost:8000/admin` |
-| URL live | `https://43-173-52-104.sslip.io/admin` |
+| URL live | `https://pistco.dzakyproject.cloud/admin` |
 | Username | `admin` (nilai `ADMIN_USERNAME` di `.env`) |
 | Email | nilai `ADMIN_EMAIL` di `.env` (contoh: `admin@pistco.test`) |
 | Password demo | `admin` (nilai `ADMIN_PASSWORD` di `.env`) |
