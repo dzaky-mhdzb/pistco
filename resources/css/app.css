@@ -1,0 +1,117 @@
+@import 'tailwindcss';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+
+/*
+|--------------------------------------------------------------------------
+| Tema PIST & CO — palet "Pistachio Cream"
+|--------------------------------------------------------------------------
+| Deep Sage #4A6741 · Sage Green #7A9E6E · Pistachio #9DC08B
+| Pale Pistachio #C5DFB0 · Cream #F0EDD0
+*/
+@theme {
+    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+        'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-display: 'Bricolage Grotesque', 'Instrument Sans', ui-sans-serif, system-ui, sans-serif;
+
+    --color-brand-50: #f5f8ee;
+    --color-brand-100: #e6f0da;
+    --color-brand-200: #c5dfb0; /* Pale Pistachio */
+    --color-brand-300: #9dc08b; /* Pistachio */
+    --color-brand-400: #8bb17d;
+    --color-brand-500: #7a9e6e; /* Sage Green */
+    --color-brand-600: #5f8255;
+    --color-brand-700: #4a6741; /* Deep Sage */
+    --color-brand-800: #3b5334;
+    --color-brand-900: #2c3e27;
+    --color-brand-950: #1c2819;
+
+    --color-cream: #f0edd0; /* Cream */
+    --color-cream-50: #faf8ec;
+    --color-ink: #1c2819;
+
+    /* Bayangan "pop" ala neo-brutalism */
+    --shadow-pop-sm: 2px 2px 0 0 var(--color-ink);
+    --shadow-pop: 4px 4px 0 0 var(--color-ink);
+    --shadow-pop-lg: 6px 6px 0 0 var(--color-ink);
+
+    --animate-marquee: marquee 30s linear infinite;
+    --animate-wiggle: wiggle 2.5s ease-in-out infinite;
+    --animate-confetti: confetti 3s ease-in infinite;
+
+    @keyframes confetti {
+        0% { transform: translateY(0) rotate(0deg); opacity: 0; }
+        10% { opacity: 1; }
+        100% { transform: translateY(560px) rotate(540deg); opacity: 0; }
+    }
+
+    @keyframes marquee {
+        from { transform: translateX(0); }
+        to { transform: translateX(-50%); }
+    }
+
+    @keyframes wiggle {
+        0%, 100% { transform: rotate(-3deg); }
+        50% { transform: rotate(3deg); }
+    }
+}
+
+/*
+|--------------------------------------------------------------------------
+| Komponen (dipakai berulang supaya tampilan konsisten)
+|--------------------------------------------------------------------------
+| Di Tailwind v4 kelas buatan sendiri didefinisikan dengan @utility.
+*/
+
+@utility card {
+    @apply rounded-3xl border-2 border-ink bg-white p-4 shadow-pop;
+}
+
+@utility label {
+    @apply text-sm font-semibold text-ink;
+}
+
+@utility field {
+    @apply mt-1 block w-full rounded-2xl border-2 border-ink/80 bg-white px-3.5 py-2.5 text-base transition placeholder:text-stone-400 focus:border-brand-700 focus:outline-none focus:ring-4 focus:ring-brand-300/50;
+}
+
+@utility field-error {
+    @apply mt-1 text-sm font-medium text-red-600;
+}
+
+@utility sticker {
+    @apply inline-flex items-center gap-1 rounded-full border-2 border-ink bg-brand-200 px-3 py-0.5 text-xs font-bold tracking-wide text-ink uppercase;
+}
+
+@utility btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-full border-2 border-ink px-5 py-2.5 text-sm font-bold transition hover:-translate-y-0.5 hover:shadow-pop active:translate-y-0 active:shadow-none focus:outline-none focus-visible:ring-4 focus-visible:ring-brand-300 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0 disabled:hover:shadow-none;
+}
+
+@utility btn-primary {
+    @apply btn bg-brand-700 text-white;
+}
+
+@utility btn-success {
+    @apply btn bg-brand-300 text-ink;
+}
+
+@utility btn-secondary {
+    @apply btn bg-white text-ink;
+}
+
+@utility btn-danger {
+    @apply btn bg-white text-red-700;
+}
+
+@utility btn-lg {
+    @apply w-full py-3.5 text-base;
+}
+
+/* Hormati pengaturan "kurangi animasi" di perangkat pengguna. */
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation: none !important;
+        transition: none !important;
+    }
+}
