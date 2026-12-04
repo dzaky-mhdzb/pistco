@@ -14,22 +14,23 @@ class CekStatusRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
-        $this->merge([
-            'kode' => strtoupper(trim((string) $this->input('kode'))),
-            'no_hp' => Phone::normalize($this->input('no_hp')),
-        ]);
+        $this->merge(['no_hp' => Phone::normalize($this->input('no_hp'))]);
     }
 
     public function rules(): array
     {
         return [
-            'kode' => ['required', 'string', 'max:20'],
-            'no_hp' => ['required', 'string', 'max:20'],
+            'no_hp' => ['required', 'string', 'regex:'.Phone::REGEX],
         ];
+    }
+
+    public function messages(): array
+    {
+        return ['no_hp.regex' => 'Format no. HP tidak valid. Contoh: 081234567890.'];
     }
 
     public function attributes(): array
     {
-        return ['kode' => 'kode pesanan', 'no_hp' => 'no. HP'];
+        return ['no_hp' => 'no. HP'];
     }
 }

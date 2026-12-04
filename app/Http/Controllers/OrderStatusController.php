@@ -9,23 +9,33 @@ use Illuminate\View\View;
 
 class OrderStatusController extends Controller
 {
+    /** Jumlah pesanan maksimal yang ditampilkan untuk satu no. HP. */
+    private const MAX_PESANAN = 20;
+
     public function create(): View
     {
         return view('shop.status');
     }
 
+    /**
+     * Cek status cukup memakai no. HP: tampilkan semua pesanan dengan nomor itu.
+     * Karena tidak butuh kode pesanan, halaman ini sengaja TIDAK menampilkan
+     * alamat dan nama lengkap (lihat view shop.status).
+     */
     public function show(CekStatusRequest $request): View|RedirectResponse
     {
-        $order = Order::with('items', 'poPeriod')
-            ->where('kode', $request->validated('kode'))
-            ->where('no_hp', $request->validated('no_hp'))
-            ->first();
+        $noHp = $request->validated('no_hp');
 
-        if (! $order) {
-            // Pesan sengaja umum supaya tidak membocorkan apakah kodenya ada.
-            return back()->withInput()->withErrors(['kode' => 'Pesanan tidak ditemukan. Periksa kembali kode pesanan dan no. HP.']);
+        $orders = Order::with('items', 'poPeriod')
+            ->where('no_hp', $noHp)
+            ->latest()
+            ->limit(self::MAX_PESANAN)
+            ->get();
+
+        if ($orders->isEmpty()) {
+            return back()->withInput()->withErrors(['no_hp' => 'Belum ada pesanan dengan no. HP ini.']);
         }
 
-        return view('shop.status', ['order' => $order]);
+        return view('shop.status', ['orders' => $orders, 'noHp' => $noHp]);
     }
 }

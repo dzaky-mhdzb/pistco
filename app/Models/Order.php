@@ -47,6 +47,15 @@ class Order extends Model
         return $this->hasMany(OrderItem::class);
     }
 
+    /** Nama pembeli disamarkan untuk halaman publik, misalnya "Budi Santoso" → "Bu*** Sa***". */
+    public function namaTersamar(): string
+    {
+        return collect(preg_split('/\s+/', trim($this->nama_pembeli)))
+            ->filter()
+            ->map(fn (string $kata) => mb_substr($kata, 0, mb_strlen($kata) > 2 ? 2 : 1).'***')
+            ->implode(' ');
+    }
+
     /** Link Google Maps ke titik pembeli (untuk kurir). */
     public function mapsUrl(): ?string
     {

@@ -206,7 +206,7 @@
                 ['Kapan pesananku dikirim?', 'Semua pesanan dalam satu batch PO dibuat fresh dan dikirim pada tanggal kirim batch tersebut'.($period ? ' ('.$period->tanggal_kirim->translatedFormat('l, d F Y').').' : '.')],
                 ['Bayarnya gimana?', 'Setelah checkout kamu akan melihat QRIS. Catatan: di proyek tugas ini QRIS-nya hanya simulasi, jadi cukup tekan tombol "Sudah Bayar" dan admin akan memverifikasi.'],
                 ['Berapa ongkirnya?', 'Gratis untuk jarak sampai '.config('pist.ongkir.gratis_km').' km dari '.config('pist.toko.nama').'. Selebihnya '.rupiah(config('pist.ongkir.per_km')).' per km, maksimal '.config('pist.ongkir.max_km').' km. Ongkir dihitung otomatis dari titik lokasi di peta saat checkout.'],
-                ['Gimana cara cek status pesanan?', 'Buka menu "Cek Pesanan", lalu masukkan kode pesanan (contoh: PIST-20261204-0001) dan no. HP yang kamu pakai saat memesan.'],
+                ['Gimana cara cek status pesanan?', 'Buka menu "Cek Pesanan", lalu masukkan no. HP yang kamu pakai saat memesan. Semua pesananmu dengan nomor itu langsung muncul.'],
                 ['Kalau kuota sudah penuh?', 'Checkout otomatis ditolak kalau kuota batch sudah habis. Tunggu batch berikutnya ya!'],
             ] as [$tanya, $jawab])
                 <details class="group rounded-2xl border-2 border-ink bg-white shadow-pop-sm open:bg-brand-50">

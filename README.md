@@ -43,7 +43,7 @@ Aplikasi terdiri dari dua bagian:
 | **Checkout** | Form nama, no. HP, metode (**ambil sendiri / diantar**), alamat, catatan. Untuk *diantar*, pembeli menandai lokasi di **peta** (atau tombol "Gunakan lokasi saya") dan **ongkir dihitung otomatis**. |
 | **Kode pesanan unik** | Format `PIST-YYYYMMDD-NNNN`, contoh `PIST-20261204-0001` (nomor urut mulai lagi dari 0001 setiap hari). |
 | **Pembayaran simulasi** | Gambar QRIS dummy bertanda **SIMULASI**, total bayar, kode pesanan, dan teks *"QRIS simulasi untuk keperluan tugas – bukan pembayaran asli"*. Tombol **Sudah Bayar** mengubah status menjadi `menunggu_verifikasi`, mencatat waktu klik, lalu menampilkan pop-up **"Terima kasih sudah membeli!"**. |
-| **Cek status pesanan** | Masukkan kode pesanan + no. HP untuk melihat status dan timeline pesanan. |
+| **Cek status pesanan** | Cukup masukkan **no. HP** untuk melihat **semua pesanan** dengan nomor itu (status, progres, item, total). Alamat & nama lengkap tidak ditampilkan demi privasi. |
 | **Validasi kuota & PO** | Checkout ditolak jika kuota periode sudah penuh atau PO sudah ditutup. |
 
 ### Admin (`/admin`)
@@ -174,11 +174,11 @@ Urutan yang disarankan (± 5 menit):
    - titik dekat kampus → **Gratis ongkir**,
    - titik ± 3,2 km → ongkir **Rp10.000** (1,2 km di luar zona gratis, dibulatkan ke atas jadi 2 km × Rp5.000).
 4. Buat pesanan → halaman **QRIS simulasi** → tekan **Sudah Bayar** → pop-up terima kasih.
-5. **Cek Pesanan** dengan kode + no. HP → status *Menunggu Verifikasi*.
+5. **Cek Pesanan** cukup dengan no. HP → semua pesanan nomor itu muncul, status *Menunggu Verifikasi*.
 6. Login **admin** → dashboard: pesanan muncul di "Menunggu verifikasi" → buka detail → **Tandai: Lunas**.
 7. Kembali ke dashboard → **total pendapatan** & **rekap produksi** bertambah.
 8. Tunjukkan **validasi kuota**: di *Periode PO* ubah kuota menjadi kecil / tutup periode → checkout ditolak dan beranda menampilkan "PO sedang ditutup".
-9. (Opsional) Jalankan `php artisan test` untuk menunjukkan 64 test otomatis lolos.
+9. (Opsional) Jalankan `php artisan test` untuk menunjukkan 66 test otomatis lolos.
 
 ---
 
@@ -300,7 +300,7 @@ stateDiagram-v2
 - **Route admin dilindungi middleware `auth`**; tidak ada halaman register.
 - **Rate limiting**: login admin maks. 5 percobaan gagal/menit, checkout & cek status 10 request/menit.
 - **Signed URL** untuk halaman pembayaran & tombol "Sudah Bayar" — link tidak bisa ditebak hanya dari kode pesanan.
-- **Cek status** butuh kode **dan** no. HP; pesan gagal dibuat umum agar tidak membocorkan data.
+- **Cek status** cukup dengan no. HP (dibatasi 10 pencarian/menit); halaman ini sengaja **tidak menampilkan alamat dan nama lengkap**, karena siapa pun yang tahu nomor HP bisa membukanya.
 - **Upload foto** dibatasi tipe gambar (JPG/PNG/WEBP) dan ukuran 2 MB.
 - Session dibuat ulang setelah login (mencegah *session fixation*).
 
@@ -377,7 +377,7 @@ Daftar lengkap: `php artisan route:list --except-vendor`.
 php artisan test
 ```
 
-**64 test / 207 assertion** memakai database SQLite in-memory (tidak menyentuh database MySQL), meliputi:
+**66 test / 217 assertion** memakai database SQLite in-memory (tidak menyentuh database MySQL), meliputi:
 
 - checkout berhasil, kode berurutan, harga satuan tersimpan, kuota penuh, pesanan batal tidak memakai kuota, PO tutup, validasi no. HP;
 - ongkir (gratis ≤ 2 km, berbayar, di luar jangkauan) dan rumus jarak;

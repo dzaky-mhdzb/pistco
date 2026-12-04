@@ -9,7 +9,7 @@
         <div class="card text-center">
             <p class="text-sm font-semibold text-stone-500">Kode pesanan</p>
             <p class="mt-1 select-all font-mono text-2xl font-bold tracking-wide">{{ $order->kode }}</p>
-            <p class="mt-1 text-xs text-stone-500">Simpan kode ini untuk cek status pesanan.</p>
+            <p class="mt-1 text-xs text-stone-500">Cek status kapan saja cukup pakai no. HP-mu.</p>
             <span class="mt-3 inline-block rounded-full border-2 border-ink px-3 py-1 text-xs font-bold {{ $order->status->badgeClass() }}">{{ $order->status->label() }}</span>
         </div>
 
@@ -45,7 +45,7 @@
                 <h2 class="mt-1 font-display text-xl font-extrabold">Menunggu verifikasi admin</h2>
                 <p class="mt-1 text-sm text-stone-600">
                     Konfirmasi pembayaran diterima {{ $order->dibayar_diklik_at?->translatedFormat('l, d F Y · H:i') }}.
-                    Cek status pesanan secara berkala dengan kode di atas.
+                    Cek status pesanan secara berkala lewat menu "Cek Pesanan" dengan no. HP-mu.
                 </p>
             </section>
         @elseif ($order->status === OrderStatus::Dibatalkan)
@@ -108,7 +108,7 @@
                     </form>
                     <a href="{{ route('home') }}" class="btn btn-lg bg-white text-ink">Kembali ke beranda</a>
                 </div>
-                <p class="mt-3 text-xs text-brand-100/70">Screenshot kode pesanan ini ya, buat cek status nanti 📸</p>
+                <p class="mt-3 text-xs text-brand-100/70">Cek status nanti cukup pakai no. HP-mu di menu "Cek Pesanan" 📱</p>
             </div>
         </dialog>
 

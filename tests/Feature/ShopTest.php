@@ -312,17 +312,42 @@ class ShopTest extends TestCase
         $this->assertNull($order->fresh()->dibayar_diklik_at);
     }
 
-    public function test_cek_status_dengan_kode_dan_no_hp(): void
+    public function test_cek_status_cukup_no_hp_menampilkan_semua_pesanan_nomor_itu(): void
     {
-        $this->checkout([$this->menuA->id => 1]);
-        $order = Order::sole();
+        $this->checkout([$this->menuA->id => 1]);                                  // 0812 3456 7890
+        $this->checkout([$this->menuB->id => 2]);                                  // 0812 3456 7890
+        $this->checkout([$this->menuA->id => 1], ['no_hp' => '085700001111']);    // orang lain
+        [$a, $b, $lain] = Order::orderBy('id')->get()->all();
 
-        $this->post('/cek-pesanan', ['kode' => strtolower($order->kode), 'no_hp' => '+6281234567890'])
+        // Format +62 tetap cocok dengan 08…
+        $this->post('/cek-pesanan', ['no_hp' => '+6281234567890'])
             ->assertOk()
+            ->assertSee('2 pesanan ditemukan')
+            ->assertSee($a->kode)
+            ->assertSee($b->kode)
+            ->assertDontSee($lain->kode)
             ->assertSee('Menunggu Pembayaran')
             ->assertSee('Lanjutkan Pembayaran');
+    }
 
-        $this->post('/cek-pesanan', ['kode' => $order->kode, 'no_hp' => '089999999999'])
-            ->assertSessionHasErrors('kode');
+    public function test_cek_status_tidak_menampilkan_alamat_dan_nama_lengkap(): void
+    {
+        $this->checkout([$this->menuA->id => 1], ['nama_pembeli' => 'Budi Santoso', 'metode' => 'diantar', 'alamat' => 'Kos Melati Kamar 7'] + $this->titik(1));
+
+        $this->post('/cek-pesanan', ['no_hp' => '081234567890'])
+            ->assertOk()
+            ->assertSee('Bu*** Sa***')
+            ->assertDontSee('Budi Santoso')
+            ->assertDontSee('Kos Melati Kamar 7');
+    }
+
+    public function test_cek_status_no_hp_tanpa_pesanan_atau_format_salah(): void
+    {
+        $this->checkout([$this->menuA->id => 1]);
+
+        $this->post('/cek-pesanan', ['no_hp' => '089999999999'])
+            ->assertSessionHasErrors(['no_hp' => 'Belum ada pesanan dengan no. HP ini.']);
+
+        $this->post('/cek-pesanan', ['no_hp' => '12345'])->assertSessionHasErrors('no_hp');
     }
 }
