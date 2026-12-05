@@ -12,8 +12,10 @@
 */
 
 import { initAnimations } from './animations';
+import { initCart } from './cart';
 
 initAnimations();
+initCart();
 
 let confirmDialog = null;
 

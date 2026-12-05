@@ -4,7 +4,6 @@
     use Carbon\CarbonInterface;
     $heroMenus = $menus->filter(fn ($m) => $m->foto)->take(3)->values();
     $tilt = ['-rotate-6', 'rotate-3', '-rotate-2'];
-    $persen = ($isOpen && $period->kuota > 0) ? (int) round(($period->kuota - $sisaKuota) / $period->kuota * 100) : 0;
 @endphp
 
 @section('content')
@@ -98,10 +97,13 @@
             <div class="card col-span-2 sm:col-span-1">
                 <p class="text-xs font-bold uppercase tracking-wide text-stone-500">Sisa kuota</p>
                 <p class="mt-1 font-display text-lg font-extrabold leading-tight"><strong data-countup>{{ $sisaKuota }} porsi</strong></p>
-                <div class="mt-2 h-3 overflow-hidden rounded-full border-2 border-ink bg-cream">
-                    <div class="h-full animate-grow bg-brand-500" style="width: {{ $persen }}%"></div>
+                {{-- Warna bar & teks berubah sesuai persen terisi: <50 hijau, 50–89 kuning, ≥90 merah (PoPeriod::statusKuota) --}}
+                <div class="mt-2 h-3 overflow-hidden rounded-full border-2 border-ink bg-cream" role="progressbar"
+                     aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ $kuota['persen'] }}" aria-label="Kuota terisi">
+                    <div @class(['h-full animate-grow', $kuota['bar'], 'animate-pulse' => $kuota['level'] === 'kritis'])
+                         style="width: {{ $kuota['persen'] }}%" data-kuota-level="{{ $kuota['level'] }}"></div>
                 </div>
-                <p class="mt-1 text-xs text-stone-500">{{ $persen }}% terisi &middot; buruan! 🔥</p>
+                <p class="mt-1 text-xs font-semibold {{ $kuota['teks'] }}"><span data-countup>{{ $kuota['persen'] }}%</span> terisi &middot; {{ $kuota['pesan'] }}</p>
             </div>
         </section>
     @else
@@ -158,21 +160,17 @@
             <div class="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3" data-reveal-group>
                 @foreach ($menus as $menu)
                     @php $diKeranjang = $cart[$menu->id] ?? 0; @endphp
-                    <article id="menu-{{ $menu->id }}" @class([
-                        'group flex scroll-mt-24 flex-col rounded-3xl border-2 border-ink p-3 transition hover:-translate-y-1',
-                        'bg-brand-200 shadow-pop-lg' => $diKeranjang > 0,
-                        'bg-white shadow-pop hover:shadow-pop-lg' => $diKeranjang === 0,
-                    ])>
+                    {{-- data-in-cart mengatur warna kartu; diperbarui lewat AJAX tanpa refresh --}}
+                    <article id="menu-{{ $menu->id }}" data-menu-card="{{ $menu->id }}" data-in-cart="{{ $diKeranjang > 0 ? 'true' : 'false' }}"
+                             class="group flex scroll-mt-24 flex-col rounded-3xl border-2 border-ink p-3 transition-all duration-500 hover:-translate-y-1 data-[in-cart=false]:bg-white data-[in-cart=false]:shadow-pop data-[in-cart=false]:hover:shadow-pop-lg data-[in-cart=true]:bg-brand-200 data-[in-cart=true]:shadow-pop-lg">
                         <div class="relative overflow-hidden rounded-2xl border-2 border-ink">
                             @include('shop.partials.menu-photo', ['menu' => $menu, 'class' => 'aspect-[4/3] w-full transition duration-300 group-hover:scale-105', 'emojiClass' => 'text-7xl'])
                             @if ($menu->kategori)
                                 <span class="sticker absolute left-2 top-2 -rotate-3 bg-cream">{{ $menu->kategori }}</span>
                             @endif
-                            @if ($diKeranjang > 0)
-                                <span class="absolute right-2 top-2 animate-pop-in [animation-delay:300ms]">
-                                    <span class="sticker rotate-3 bg-brand-700 text-white">{{ $diKeranjang }}× di keranjang</span>
-                                </span>
-                            @endif
+                            <span class="contents" data-cart-sticker>
+                                @include('shop.partials.cart-sticker', ['jumlah' => $diKeranjang])
+                            </span>
                         </div>
                         <div class="flex flex-1 flex-col px-1 pb-1 pt-3">
                             <h3 class="font-display text-xl font-extrabold leading-tight">{{ $menu->nama }}</h3>
@@ -180,26 +178,9 @@
                             <div class="mt-4 flex items-center justify-between gap-3">
                                 <span class="rounded-full border-2 border-ink bg-cream px-3 py-1 font-display text-lg font-extrabold">{{ rupiah($menu->harga) }}</span>
 
-                                @if ($isOpen && $diKeranjang > 0)
-                                    <div class="flex items-center rounded-full border-2 border-ink bg-brand-700 text-white shadow-pop-sm">
-                                        <form method="POST" action="{{ route('cart.update', $menu) }}">
-                                            @csrf @method('PATCH')
-                                            <input type="hidden" name="jumlah" value="{{ $diKeranjang - 1 }}">
-                                            <button type="submit" class="rounded-l-full px-3.5 py-2 text-lg font-bold leading-none hover:bg-brand-800" aria-label="Kurangi {{ $menu->nama }}">&minus;</button>
-                                        </form>
-                                        <span class="min-w-7 text-center font-extrabold" aria-live="polite">{{ $diKeranjang }}</span>
-                                        <form method="POST" action="{{ route('cart.store', $menu) }}">
-                                            @csrf
-                                            <button type="submit" class="rounded-r-full px-3.5 py-2 text-lg font-bold leading-none hover:bg-brand-800 disabled:opacity-40" aria-label="Tambah {{ $menu->nama }}"
-                                                @disabled($diKeranjang >= \App\Services\CartService::MAX_PER_ITEM)>+</button>
-                                        </form>
-                                    </div>
-                                @elseif ($isOpen)
-                                    <form method="POST" action="{{ route('cart.store', $menu) }}">
-                                        @csrf
-                                        <button type="submit" class="btn-primary">+ Keranjang</button>
-                                    </form>
-                                @endif
+                                <div class="transition-opacity duration-200" data-cart-controls>
+                                    @include('shop.partials.cart-controls', ['menu' => $menu, 'jumlah' => $diKeranjang, 'isOpen' => $isOpen])
+                                </div>
                             </div>
                         </div>
                     </article>
@@ -230,16 +211,8 @@
         </div>
     </section>
 
-    {{-- Bar keranjang melayang --}}
-    @if ($cartCount > 0)
-        <div class="h-20"></div>
-        <a href="{{ route('cart.index') }}"
-           class="fixed inset-x-4 bottom-4 z-[1000] mx-auto flex max-w-xl animate-fade-up items-center justify-between rounded-full border-2 border-ink bg-ink px-5 py-3.5 text-white shadow-[4px_4px_0_0_#9dc08b] transition hover:-translate-y-0.5 [animation-delay:200ms]">
-            <span class="flex items-center gap-2 text-sm font-semibold">
-                <span @class(['grid size-7 place-items-center rounded-full bg-brand-300 text-xs font-extrabold text-ink', 'animate-bump [animation-delay:500ms]' => session('success')])>{{ $cartCount }}</span>
-                porsi di keranjang
-            </span>
-            <span class="font-display font-extrabold">Lihat keranjang &rarr;</span>
-        </a>
-    @endif
+    {{-- Bar keranjang melayang (diperbarui lewat AJAX oleh resources/js/cart.js) --}}
+    <div data-cart-bar>
+        @include('shop.partials.cart-bar', ['bump' => (bool) session('success')])
+    </div>
 @endsection

@@ -16,7 +16,7 @@
             @foreach ($periods as $p)
                 @php
                     $terpakai = $p->porsiTerpakai();
-                    $persen = $p->kuota > 0 ? min(100, round($terpakai / $p->kuota * 100)) : 0;
+                    $kuota = $p->statusKuota();
                     [$label, $class] = match (true) {
                         $p->isOpen() => ['Dibuka', 'bg-emerald-100 text-emerald-800'],
                         $p->is_active && now()->lt($p->tanggal_buka) => ['Aktif · belum mulai', 'bg-sky-100 text-sky-800'],
@@ -40,9 +40,9 @@
                     </dl>
 
                     <div class="mt-3">
-                        <div class="flex justify-between text-xs text-stone-500"><span>Kuota terpakai</span><span>{{ $terpakai }} / {{ $p->kuota }} porsi</span></div>
+                        <div class="flex justify-between text-xs text-stone-500"><span>Kuota terpakai</span><span class="font-semibold {{ $kuota['teks'] }}">{{ $terpakai }} / {{ $p->kuota }} porsi ({{ $kuota['persen'] }}%)</span></div>
                         <div class="mt-1 h-2 overflow-hidden rounded-full bg-stone-100">
-                            <div class="h-full rounded-full {{ $persen >= 100 ? 'bg-red-500' : 'bg-brand-600' }}" style="width: {{ $persen }}%"></div>
+                            <div class="h-full animate-grow rounded-full {{ $kuota['bar'] }}" style="width: {{ $kuota['persen'] }}%"></div>
                         </div>
                     </div>
 

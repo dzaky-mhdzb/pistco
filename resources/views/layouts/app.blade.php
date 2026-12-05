@@ -24,22 +24,22 @@
                     'border-ink bg-brand-200' => request()->routeIs('status.*'),
                     'border-transparent hover:border-ink' => ! request()->routeIs('status.*'),
                 ])>Cek Pesanan</a>
-                <a href="{{ route('cart.index') }}" aria-label="Keranjang"
+                <a href="{{ route('cart.index') }}" aria-label="Keranjang" data-cart-icon
                    class="relative grid size-10 place-items-center rounded-full border-2 border-ink bg-white shadow-pop-sm transition hover:-translate-y-0.5 {{ request()->routeIs('cart.*') ? 'bg-brand-200' : '' }}">
                     <svg class="size-5" fill="none" viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 10.5V6a3.75 3.75 0 1 0-7.5 0v4.5m11.356-1.993 1.263 12c.07.665-.45 1.243-1.119 1.243H4.25a1.125 1.125 0 0 1-1.12-1.243l1.264-12A1.125 1.125 0 0 1 5.513 7.5h12.974c.576 0 1.059.435 1.119 1.007Z" />
                     </svg>
-                    @if (($cartCount ?? 0) > 0)
-                        {{-- Badge memantul tepat setelah menu ditambahkan --}}
-                        <span @class([
-                            'absolute -right-2 -top-2 grid min-w-6 place-items-center rounded-full border-2 border-ink bg-brand-700 px-1 text-[11px] font-extrabold text-white',
-                            'animate-bump [animation-delay:250ms]' => session('success'),
-                        ])>{{ $cartCount }}</span>
-                    @endif
+                    {{-- Badge diperbarui lewat AJAX oleh resources/js/cart.js --}}
+                    <span class="contents" data-cart-badge>
+                        @include('shop.partials.cart-badge', ['bump' => (bool) session('success')])
+                    </span>
                 </a>
             </nav>
         </div>
     </header>
+
+    {{-- Tempat notifikasi kecil (toast) dari resources/js/cart.js --}}
+    <div class="pointer-events-none fixed inset-x-0 top-20 z-[1100] flex flex-col items-center gap-2 px-4" data-toast-region aria-live="polite"></div>
 
     <main class="mx-auto w-full max-w-5xl flex-1 px-4 py-6">
         @include('partials.flash')

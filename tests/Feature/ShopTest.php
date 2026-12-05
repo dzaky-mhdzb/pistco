@@ -120,6 +120,70 @@ class ShopTest extends TestCase
         $this->assertEmpty(session(CartService::SESSION_KEY, []));
     }
 
+    // ---------- Keranjang via AJAX (tanpa refresh) ----------
+
+    public function test_tambah_keranjang_via_ajax_mengembalikan_json(): void
+    {
+        $this->postJson("/keranjang/{$this->menuA->id}")
+            ->assertOk()
+            ->assertJson(['ok' => true, 'menu_id' => $this->menuA->id, 'jumlah' => 1, 'count' => 1, 'message' => 'Dimsum ditambahkan ke keranjang.'])
+            ->assertJsonPath('controls', fn ($html) => str_contains($html, 'data-cart-stepper') && str_contains($html, 'data-cart-form'))
+            ->assertJsonPath('sticker', fn ($html) => str_contains($html, '1× di keranjang'))
+            ->assertJsonPath('badge', fn ($html) => str_contains($html, '>1<'));
+
+        $this->postJson("/keranjang/{$this->menuB->id}")->assertJson(['jumlah' => 1, 'count' => 2]);
+    }
+
+    public function test_kurangi_sampai_nol_via_ajax_kembali_ke_tombol_tambah(): void
+    {
+        $this->withSession([CartService::SESSION_KEY => [$this->menuA->id => 1]])
+            ->patchJson("/keranjang/{$this->menuA->id}", ['jumlah' => 0])
+            ->assertOk()
+            ->assertJson(['jumlah' => 0, 'count' => 0, 'message' => 'Dimsum dihapus dari keranjang.'])
+            ->assertJsonPath('controls', fn ($html) => str_contains($html, '+ Keranjang'))
+            ->assertJsonPath('sticker', fn ($html) => trim(strip_tags($html)) === '');
+    }
+
+    public function test_ajax_saat_po_tutup_atau_input_salah_ditolak(): void
+    {
+        $this->postJson("/keranjang/{$this->menuA->id}", ['jumlah' => 999])->assertUnprocessable()->assertJsonValidationErrors('jumlah');
+
+        $this->period->update(['is_active' => false]);
+        $this->postJson("/keranjang/{$this->menuA->id}")
+            ->assertUnprocessable()
+            ->assertJson(['ok' => false, 'message' => 'PO sedang ditutup, belum bisa menambah pesanan.']);
+    }
+
+    // ---------- Warna kuota ----------
+
+    public function test_warna_dan_teks_kuota_sesuai_persen_terisi(): void
+    {
+        // Kuota periode tes = 10 porsi.
+        $this->assertSame(['aman', 'bg-brand-500'], [$this->period->statusKuota()['level'], $this->period->statusKuota()['bar']]);
+
+        $this->checkout([$this->menuA->id => 4]); // 40%
+        $this->assertSame('aman', $this->period->statusKuota()['level']);
+
+        $this->checkout([$this->menuA->id => 1]); // 50%
+        $this->assertSame(['sedang', 'bg-amber-400', 50], [$this->period->statusKuota()['level'], $this->period->statusKuota()['bar'], $this->period->statusKuota()['persen']]);
+
+        $this->checkout([$this->menuA->id => 4]); // 90%
+        $this->assertSame(['kritis', 'bg-red-500'], [$this->period->statusKuota()['level'], $this->period->statusKuota()['bar']]);
+
+        $this->get('/')->assertSee('hampir habis, buruan!')->assertSee('data-kuota-level="kritis"', false);
+
+        $this->checkout([$this->menuA->id => 1]); // 100%
+        $this->assertSame(['habis', 0], [$this->period->statusKuota()['level'], $this->period->statusKuota()['sisa']]);
+    }
+
+    public function test_beranda_kuota_masih_lega_berwarna_hijau(): void
+    {
+        $this->get('/')
+            ->assertSee('masih lega, santai dulu')
+            ->assertSee('data-kuota-level="aman"', false)
+            ->assertSee('bg-brand-500', false);
+    }
+
     // ---------- Checkout ----------
 
     public function test_checkout_ambil_sendiri_berhasil(): void

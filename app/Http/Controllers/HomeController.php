@@ -18,6 +18,7 @@ class HomeController extends Controller
             'period' => $period,
             'isOpen' => $period?->isOpen() ?? false,
             'sisaKuota' => $period?->sisaKuota(),
+            'kuota' => $period?->statusKuota(), // persen, warna bar & teks sesuai tingkat keterisian
             'cart' => $cart->raw(), // [menu_id => jumlah] untuk tombol +/− di kartu menu
         ]);
     }
