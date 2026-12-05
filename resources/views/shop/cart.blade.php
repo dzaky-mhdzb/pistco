@@ -12,7 +12,7 @@
             <a href="{{ route('home') }}" class="btn-primary mt-4">Lihat menu</a>
         </div>
     @else
-        <ul class="divide-y-2 divide-ink overflow-hidden rounded-3xl border-2 border-ink bg-white shadow-pop">
+        <ul class="divide-y-2 divide-ink overflow-hidden rounded-3xl border-2 border-ink bg-white shadow-pop" data-reveal-group>
             @foreach ($items as $item)
                 <li class="flex gap-3 p-4">
                     @include('shop.partials.menu-photo', ['menu' => $item->menu, 'class' => 'size-20 shrink-0 rounded-xl'])

@@ -20,7 +20,7 @@
         </div>
     @endif
 
-    <form method="POST" action="{{ route('checkout.store') }}" id="checkout" class="space-y-5"
+    <form method="POST" action="{{ route('checkout.store') }}" id="checkout" class="space-y-5" data-reveal-group
           data-toko-lat="{{ $toko['lat'] }}" data-toko-lng="{{ $toko['lng'] }}" data-toko-nama="{{ $toko['nama'] }}"
           data-gratis-km="{{ $ongkir['gratis_km'] }}" data-per-km="{{ $ongkir['per_km'] }}" data-max-km="{{ $ongkir['max_km'] }}"
           data-subtotal="{{ $subtotal }}">
@@ -49,7 +49,7 @@
             <h2 class="mb-3 font-semibold">2. Metode pengambilan</h2>
             <div class="grid grid-cols-2 gap-3">
                 @foreach (\App\Enums\OrderMethod::cases() as $m)
-                    <label class="cursor-pointer rounded-2xl border-2 border-ink bg-white p-3 transition has-[:checked]:bg-brand-200 has-[:checked]:shadow-pop">
+                    <label class="cursor-pointer rounded-2xl border-2 border-ink bg-white p-3 transition has-[:checked]:animate-bump has-[:checked]:bg-brand-200 has-[:checked]:shadow-pop">
                         <input type="radio" name="metode" value="{{ $m->value }}" class="sr-only" @checked($metodeLama === $m->value)>
                         <span class="block text-xl" aria-hidden="true">{{ $m === \App\Enums\OrderMethod::Diantar ? '🛵' : '🏃' }}</span>
                         <span class="block font-semibold">{{ $m->label() }}</span>

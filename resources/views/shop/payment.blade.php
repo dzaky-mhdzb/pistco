@@ -5,7 +5,7 @@
 @php use App\Enums\OrderStatus; @endphp
 
 @section('content')
-    <div class="mx-auto max-w-xl">
+    <div class="mx-auto max-w-xl" data-reveal-group>
         <div class="card text-center">
             <p class="text-sm font-semibold text-stone-500">Kode pesanan</p>
             <p class="mt-1 select-all font-mono text-2xl font-bold tracking-wide">{{ $order->kode }}</p>
@@ -24,7 +24,7 @@
                 <p class="font-display text-4xl font-extrabold text-brand-700">{{ rupiah($order->total) }}</p>
 
                 <img src="{{ asset('images/qris-dummy.svg') }}" alt="Gambar QRIS simulasi (bukan pembayaran asli)"
-                     class="mx-auto mt-4 w-64 max-w-full" width="296" height="425">
+                     class="mx-auto mt-4 w-64 max-w-full animate-pop-in [animation-delay:350ms]" width="296" height="425">
 
                 <ol class="mx-auto mt-4 max-w-sm list-decimal space-y-1 pl-5 text-left text-sm text-stone-600">
                     <li>Anggap kamu memindai QRIS di atas dan membayar <strong>{{ rupiah($order->total) }}</strong>.</li>

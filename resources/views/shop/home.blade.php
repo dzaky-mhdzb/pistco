@@ -10,29 +10,33 @@
 @section('content')
     {{-- ================= HERO ================= --}}
     <section class="relative overflow-hidden rounded-[2rem] border-2 border-ink bg-brand-700 px-5 pb-6 pt-7 text-white shadow-pop-lg sm:px-8 sm:py-10">
-        <div class="pointer-events-none absolute -right-16 -top-16 size-56 rounded-full bg-brand-500/50"></div>
-        <div class="pointer-events-none absolute -bottom-20 left-1/3 size-48 rounded-full bg-brand-300/20"></div>
+        {{-- Lingkaran dekorasi yang melayang pelan --}}
+        <div class="pointer-events-none absolute -right-16 -top-16 size-56 animate-float-slow rounded-full bg-brand-500/50"></div>
+        <div class="pointer-events-none absolute -bottom-20 left-1/3 size-48 animate-float-slow rounded-full bg-brand-300/20 [animation-delay:-4s]"></div>
 
         <div class="relative grid items-center gap-8 md:grid-cols-[1.15fr_1fr]">
             <div>
-                @if ($isOpen)
-                    <span class="sticker bg-brand-300">
-                        <span class="size-2 animate-pulse rounded-full bg-brand-700"></span> PO DIBUKA
-                    </span>
-                @else
-                    <span class="sticker bg-cream">🔒 PO DITUTUP</span>
-                @endif
+                {{-- Teks hero muncul bergiliran saat halaman dibuka --}}
+                <div class="animate-fade-up">
+                    @if ($isOpen)
+                        <span class="sticker bg-brand-300">
+                            <span class="size-2 animate-pulse rounded-full bg-brand-700"></span> PO DIBUKA
+                        </span>
+                    @else
+                        <span class="sticker bg-cream">🔒 PO DITUTUP</span>
+                    @endif
+                </div>
 
-                <h1 class="mt-4 font-display text-[2.6rem] font-extrabold leading-[0.95] tracking-tight sm:text-6xl">
+                <h1 class="mt-4 animate-fade-up font-display text-[2.6rem] font-extrabold leading-[0.95] tracking-tight [animation-delay:120ms] sm:text-6xl">
                     Pistachio<br>
                     <span class="text-brand-300">everything.</span>
                     <span class="inline-block origin-bottom animate-wiggle">💚</span>
                 </h1>
-                <p class="mt-4 max-w-md text-base text-brand-50/90">
+                <p class="mt-4 max-w-md animate-fade-up text-base text-brand-50/90 [animation-delay:240ms]">
                     Dessert &amp; minuman pistachio-kunafa yang bikin nagih. Pre-order dulu, kami bikin fresh &amp; antar ke sekitar {{ config('pist.toko.nama') }}.
                 </p>
 
-                <div class="mt-6 flex flex-wrap gap-3">
+                <div class="mt-6 flex animate-fade-up flex-wrap gap-3 [animation-delay:360ms]">
                     <a href="#menu" class="btn bg-brand-300 text-ink">Lihat menu &darr;</a>
                     <a href="{{ route('status.create') }}" class="btn bg-white text-ink">Cek pesanan</a>
                 </div>
@@ -42,15 +46,19 @@
             @if ($heroMenus->isNotEmpty())
                 <div class="relative flex justify-center gap-0 md:h-80 md:block" aria-hidden="true">
                     @foreach ($heroMenus as $i => $m)
+                        {{-- Polaroid "meletup" masuk bergiliran, lalu melayang naik-turun --}}
                         <div @class([
-                            'w-1/3 max-w-40 rounded-3xl border-2 border-ink bg-white p-1.5 shadow-pop transition hover:rotate-0 md:absolute md:w-44 md:max-w-none',
-                            $tilt[$i],
+                            'w-1/3 max-w-40 animate-pop-in md:absolute md:w-44 md:max-w-none',
                             '-mr-3 md:mr-0 md:left-0 md:top-6' => $i === 0,
                             'z-10 -mt-3 md:mt-0 md:left-1/3 md:top-0' => $i === 1,
                             '-ml-3 md:ml-0 md:right-0 md:top-24' => $i === 2,
-                        ])>
-                            <img src="{{ $m->foto_url }}" alt="" class="aspect-[4/5] w-full rounded-[1.25rem] object-cover">
-                            <p class="truncate px-1 pt-1 text-center text-[11px] font-bold text-ink">{{ $m->nama }}</p>
+                        ]) style="animation-delay: {{ 350 + $i * 160 }}ms">
+                            <div class="animate-float" style="animation-delay: {{ -$i * 1.6 }}s">
+                                <div class="{{ $tilt[$i] }} rounded-3xl border-2 border-ink bg-white p-1.5 shadow-pop transition duration-300 hover:rotate-0 hover:scale-105">
+                                    <img src="{{ $m->foto_url }}" alt="" class="aspect-[4/5] w-full rounded-[1.25rem] object-cover">
+                                    <p class="truncate px-1 pt-1 text-center text-[11px] font-bold text-ink">{{ $m->nama }}</p>
+                                </div>
+                            </div>
                         </div>
                     @endforeach
                 </div>
@@ -71,7 +79,7 @@
 
     {{-- ================= INFO PO ================= --}}
     @if ($isOpen)
-        <section class="grid grid-cols-2 gap-3 sm:grid-cols-4" aria-label="Info periode PO">
+        <section class="grid grid-cols-2 gap-3 sm:grid-cols-4" aria-label="Info periode PO" data-reveal-group>
             <div class="card col-span-2 bg-brand-200 sm:col-span-1">
                 <p class="text-xs font-bold uppercase tracking-wide text-brand-800">Batch</p>
                 <p class="mt-1 font-display text-lg font-extrabold leading-tight">{{ $period->nama }}</p>
@@ -89,15 +97,15 @@
             </div>
             <div class="card col-span-2 sm:col-span-1">
                 <p class="text-xs font-bold uppercase tracking-wide text-stone-500">Sisa kuota</p>
-                <p class="mt-1 font-display text-lg font-extrabold leading-tight"><strong>{{ $sisaKuota }} porsi</strong></p>
+                <p class="mt-1 font-display text-lg font-extrabold leading-tight"><strong data-countup>{{ $sisaKuota }} porsi</strong></p>
                 <div class="mt-2 h-3 overflow-hidden rounded-full border-2 border-ink bg-cream">
-                    <div class="h-full bg-brand-500" style="width: {{ $persen }}%"></div>
+                    <div class="h-full animate-grow bg-brand-500" style="width: {{ $persen }}%"></div>
                 </div>
                 <p class="mt-1 text-xs text-stone-500">{{ $persen }}% terisi &middot; buruan! 🔥</p>
             </div>
         </section>
     @else
-        <section class="card bg-cream p-6 text-center">
+        <section class="card bg-cream p-6 text-center" data-reveal>
             <p class="text-4xl" aria-hidden="true">🔒</p>
             <h2 class="mt-2 font-display text-2xl font-extrabold">PO sedang ditutup</h2>
             <p class="mt-1 text-sm text-stone-600">
@@ -112,15 +120,15 @@
 
     {{-- ================= CARA PESAN ================= --}}
     <section class="mt-10">
-        <h2 class="font-display text-3xl font-extrabold tracking-tight">Cara pesan <span class="text-brand-600">gampang.</span></h2>
-        <ol class="mt-4 grid gap-3 sm:grid-cols-3">
+        <h2 class="font-display text-3xl font-extrabold tracking-tight" data-reveal>Cara pesan <span class="text-brand-600">gampang.</span></h2>
+        <ol class="mt-4 grid gap-3 sm:grid-cols-3" data-reveal-group>
             @foreach ([
                 ['🛒', 'Pilih menu', 'Masukin menu favoritmu ke keranjang.', 'bg-white'],
                 ['📱', 'Bayar QRIS', 'Scan QRIS, lalu tekan tombol "Sudah Bayar".', 'bg-brand-200'],
                 ['🛵', 'Terima pesanan', 'Diantar ke tempatmu atau ambil sendiri.', 'bg-cream'],
             ] as $i => [$ikon, $judul, $ket, $bg])
-                <li class="card flex items-start gap-3 {{ $bg }}">
-                    <span class="grid size-12 shrink-0 place-items-center rounded-2xl border-2 border-ink bg-white text-2xl" aria-hidden="true">{{ $ikon }}</span>
+                <li class="card group flex items-start gap-3 transition hover:-translate-y-1 hover:shadow-pop-lg {{ $bg }}">
+                    <span class="grid size-12 shrink-0 place-items-center rounded-2xl border-2 border-ink bg-white text-2xl transition duration-300 group-hover:-rotate-12 group-hover:scale-110" aria-hidden="true">{{ $ikon }}</span>
                     <div>
                         <p class="font-display text-lg font-extrabold">{{ $i + 1 }}. {{ $judul }}</p>
                         <p class="text-sm text-stone-600">{{ $ket }}</p>
@@ -128,8 +136,8 @@
                 </li>
             @endforeach
         </ol>
-        <p class="mt-4 flex items-start gap-2 rounded-2xl border-2 border-dashed border-brand-700 bg-brand-50 px-4 py-3 text-sm">
-            <span aria-hidden="true">🎉</span>
+        <p class="mt-4 flex items-start gap-2 rounded-2xl border-2 border-dashed border-brand-700 bg-brand-50 px-4 py-3 text-sm" data-reveal>
+            <span class="inline-block origin-bottom animate-wiggle" aria-hidden="true">🎉</span>
             <span>
                 <strong>Gratis ongkir</strong> radius {{ config('pist.ongkir.gratis_km') }} km dari {{ config('pist.toko.nama') }}.
                 Lebih dari itu {{ rupiah(config('pist.ongkir.per_km')) }}/km (maks. {{ config('pist.ongkir.max_km') }} km).
@@ -139,15 +147,15 @@
 
     {{-- ================= MENU ================= --}}
     <section id="menu" class="mt-12 scroll-mt-24">
-        <div class="flex flex-wrap items-end justify-between gap-2">
-            <h2 class="font-display text-3xl font-extrabold tracking-tight">Menu <span class="text-brand-600">✨</span></h2>
+        <div class="flex flex-wrap items-end justify-between gap-2" data-reveal>
+            <h2 class="font-display text-3xl font-extrabold tracking-tight">Menu <span class="inline-block animate-wiggle text-brand-600">✨</span></h2>
             <p class="text-sm text-stone-500">{{ $menus->count() }} menu pistachio, semua bikin nagih.</p>
         </div>
 
         @if ($menus->isEmpty())
             <p class="card mt-4 p-6 text-center text-stone-500">Belum ada menu tersedia.</p>
         @else
-            <div class="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            <div class="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3" data-reveal-group>
                 @foreach ($menus as $menu)
                     @php $diKeranjang = $cart[$menu->id] ?? 0; @endphp
                     <article id="menu-{{ $menu->id }}" @class([
@@ -161,7 +169,9 @@
                                 <span class="sticker absolute left-2 top-2 -rotate-3 bg-cream">{{ $menu->kategori }}</span>
                             @endif
                             @if ($diKeranjang > 0)
-                                <span class="sticker absolute right-2 top-2 rotate-3 bg-brand-700 text-white">{{ $diKeranjang }}× di keranjang</span>
+                                <span class="absolute right-2 top-2 animate-pop-in [animation-delay:300ms]">
+                                    <span class="sticker rotate-3 bg-brand-700 text-white">{{ $diKeranjang }}× di keranjang</span>
+                                </span>
                             @endif
                         </div>
                         <div class="flex flex-1 flex-col px-1 pb-1 pt-3">
@@ -200,8 +210,8 @@
 
     {{-- ================= FAQ ================= --}}
     <section id="faq" class="mt-14 scroll-mt-24">
-        <h2 class="font-display text-3xl font-extrabold tracking-tight">FAQ <span class="text-brand-600">🤔</span></h2>
-        <div class="mt-4 space-y-3">
+        <h2 class="font-display text-3xl font-extrabold tracking-tight" data-reveal>FAQ <span class="text-brand-600">🤔</span></h2>
+        <div class="mt-4 space-y-3" data-reveal-group>
             @foreach ([
                 ['Kapan pesananku dikirim?', 'Semua pesanan dalam satu batch PO dibuat fresh dan dikirim pada tanggal kirim batch tersebut'.($period ? ' ('.$period->tanggal_kirim->translatedFormat('l, d F Y').').' : '.')],
                 ['Bayarnya gimana?', 'Setelah checkout kamu akan melihat QRIS. Catatan: di proyek tugas ini QRIS-nya hanya simulasi, jadi cukup tekan tombol "Sudah Bayar" dan admin akan memverifikasi.'],
@@ -224,9 +234,9 @@
     @if ($cartCount > 0)
         <div class="h-20"></div>
         <a href="{{ route('cart.index') }}"
-           class="fixed inset-x-4 bottom-4 z-[1000] mx-auto flex max-w-xl items-center justify-between rounded-full border-2 border-ink bg-ink px-5 py-3.5 text-white shadow-[4px_4px_0_0_#9dc08b] transition hover:-translate-y-0.5">
+           class="fixed inset-x-4 bottom-4 z-[1000] mx-auto flex max-w-xl animate-fade-up items-center justify-between rounded-full border-2 border-ink bg-ink px-5 py-3.5 text-white shadow-[4px_4px_0_0_#9dc08b] transition hover:-translate-y-0.5 [animation-delay:200ms]">
             <span class="flex items-center gap-2 text-sm font-semibold">
-                <span class="grid size-7 place-items-center rounded-full bg-brand-300 text-xs font-extrabold text-ink">{{ $cartCount }}</span>
+                <span @class(['grid size-7 place-items-center rounded-full bg-brand-300 text-xs font-extrabold text-ink', 'animate-bump [animation-delay:500ms]' => session('success')])>{{ $cartCount }}</span>
                 porsi di keranjang
             </span>
             <span class="font-display font-extrabold">Lihat keranjang &rarr;</span>

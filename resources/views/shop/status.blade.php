@@ -29,7 +29,7 @@
                 <p class="text-xs text-stone-500">terbaru di atas</p>
             </div>
 
-            <div class="space-y-5">
+            <div class="space-y-5" data-reveal-group>
                 @foreach ($orders as $order)
                     @php
                         $posisi = array_search($order->status, $alur, true);
@@ -51,7 +51,7 @@
                             <div class="mt-4">
                                 <div class="flex gap-1" aria-hidden="true">
                                     @foreach ($alur as $i => $s)
-                                        <span @class(['h-2 flex-1 rounded-full border border-ink/20', 'bg-brand-600' => $i <= $posisi, 'bg-stone-100' => $i > $posisi])></span>
+                                        <span @class(['h-2 flex-1 origin-left animate-grow-x rounded-full border border-ink/20', 'bg-brand-600' => $i <= $posisi, 'bg-stone-100' => $i > $posisi])></span>
                                     @endforeach
                                 </div>
                                 <p class="mt-1.5 text-xs text-stone-600">

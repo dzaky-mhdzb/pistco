@@ -11,6 +11,10 @@
 | Dialog di bawah ini dibuat sendiri dengan elemen <dialog>, jadi selalu tampil.
 */
 
+import { initAnimations } from './animations';
+
+initAnimations();
+
 let confirmDialog = null;
 
 function buildConfirmDialog() {

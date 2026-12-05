@@ -6,12 +6,13 @@
     <meta name="theme-color" content="#4a6741">
     <title>@hasSection('title')@yield('title') · @endif{{ config('app.name') }}</title>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    @include('partials.animation-boot')
     @fonts
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @stack('head')
 </head>
 <body class="flex min-h-screen flex-col bg-cream-50 text-ink antialiased selection:bg-brand-300">
-    <header class="sticky top-0 z-[1000] border-b-2 border-ink bg-cream-50/95 backdrop-blur">
+    <header data-site-header style="view-transition-name: site-header" class="sticky top-0 z-[1000] border-b-2 border-ink bg-cream-50/95 backdrop-blur">
         <div class="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-3">
             <a href="{{ route('home') }}" class="group flex items-center gap-2">
                 <span class="grid size-10 -rotate-6 place-items-center rounded-2xl border-2 border-ink bg-brand-300 font-display text-sm font-extrabold shadow-pop-sm transition group-hover:rotate-0">P&amp;C</span>
@@ -29,7 +30,11 @@
                         <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 10.5V6a3.75 3.75 0 1 0-7.5 0v4.5m11.356-1.993 1.263 12c.07.665-.45 1.243-1.119 1.243H4.25a1.125 1.125 0 0 1-1.12-1.243l1.264-12A1.125 1.125 0 0 1 5.513 7.5h12.974c.576 0 1.059.435 1.119 1.007Z" />
                     </svg>
                     @if (($cartCount ?? 0) > 0)
-                        <span class="absolute -right-2 -top-2 grid min-w-6 place-items-center rounded-full border-2 border-ink bg-brand-700 px-1 text-[11px] font-extrabold text-white">{{ $cartCount }}</span>
+                        {{-- Badge memantul tepat setelah menu ditambahkan --}}
+                        <span @class([
+                            'absolute -right-2 -top-2 grid min-w-6 place-items-center rounded-full border-2 border-ink bg-brand-700 px-1 text-[11px] font-extrabold text-white',
+                            'animate-bump [animation-delay:250ms]' => session('success'),
+                        ])>{{ $cartCount }}</span>
                     @endif
                 </a>
             </nav>

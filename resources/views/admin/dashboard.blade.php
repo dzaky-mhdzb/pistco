@@ -8,7 +8,7 @@
     <h1 class="mb-4 text-2xl font-bold">Dashboard</h1>
 
     {{-- Kartu ringkasan --}}
-    <div class="grid gap-3 sm:grid-cols-3">
+    <div class="grid gap-3 sm:grid-cols-3" data-reveal-group>
         <div class="rounded-2xl bg-brand-700 p-4 text-white shadow-sm sm:col-span-1">
             <p class="text-sm text-white/80">Total pendapatan (lunas)</p>
             <p class="mt-1 text-2xl font-bold">{{ rupiah($pendapatan) }}</p>
@@ -34,7 +34,7 @@
 
     {{-- Jumlah per status --}}
     <h2 class="mb-2 mt-6 font-semibold">Pesanan per status</h2>
-    <div class="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-7">
+    <div class="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-7" data-reveal-group>
         @foreach (OrderStatus::cases() as $s)
             <a href="{{ route('admin.orders.index', ['status' => $s->value]) }}" class="rounded-xl bg-white p-3 shadow-sm hover:ring-2 hover:ring-brand-600/30">
                 <span class="inline-block rounded-full px-2 py-0.5 text-[11px] font-semibold {{ $s->badgeClass() }}">{{ $s->label() }}</span>
@@ -43,7 +43,7 @@
         @endforeach
     </div>
 
-    <div class="mt-6 grid gap-6 lg:grid-cols-2">
+    <div class="mt-6 grid gap-6 lg:grid-cols-2" data-reveal-group>
         {{-- Perlu verifikasi --}}
         <section class="rounded-2xl bg-white p-4 shadow-sm">
             <h2 class="mb-3 font-semibold">Menunggu verifikasi pembayaran</h2>

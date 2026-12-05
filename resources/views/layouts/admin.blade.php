@@ -6,6 +6,7 @@
     <meta name="robots" content="noindex">
     <title>@hasSection('title')@yield('title') · @endif Admin {{ config('app.name') }}</title>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    @include('partials.animation-boot')
     @fonts
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
